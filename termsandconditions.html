@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>Terms & Conditions</title>
+<style>
+    body {
+        margin: 0;
+        font-family: monospace;
+        background: #f4f4f4;
+        color: #111;
+    }
+
+    #container {
+        width: 60%;
+        margin: 50px auto;
+        background: white;
+        padding: 40px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        height: 70vh;
+        overflow-y: scroll;
+        position: relative;
+    }
+
+    #acceptBtn {
+        margin-top: 20px;
+        padding: 10px 20px;
+        background: #ccc;
+        border: none;
+        cursor: not-allowed;
+        opacity: 0.5;
+    }
+
+    #acceptBtn.active {
+        background: black;
+        color: white;
+        cursor: pointer;
+        opacity: 1;
+    }
+
+    #dataOverlay {
+        position: fixed;
+        bottom: 10px;
+        right: 10px;
+        font-size: 12px;
+        background: rgba(0,0,0,0.8);
+        color: lime;
+        padding: 10px;
+    }
+
+    .clause {
+        margin-bottom: 20px;
+    }
+</style>
+</head>
+<body>
+
+<div id="container">
+    <div id="content"></div>
+    <button id="acceptBtn">Elfogadom</button>
+</div>
+
+<div id="dataOverlay">
+    Scroll: 0<br>
+    Clicks: 0<br>
+    Cursor: 0,0
+</div>
+
+<script>
+
+const content = document.getElementById("content");
+const container = document.getElementById("container");
+const acceptBtn = document.getElementById("acceptBtn");
+const overlay = document.getElementById("dataOverlay");
+
+let scrollCount = 0;
+let clickCount = 0;
+
+function generateClause() {
+    const div = document.createElement("div");
+    div.classList.add("clause");
+    div.innerText = "A felhasználó elfogadja, hogy jelen görgetési aktusa további feltételek generálását eredményezi, és hogy a beleegyezés strukturális követelmény, nem pedig autonóm döntés.";
+    content.appendChild(div);
+}
+
+// kezdeti szöveg
+for (let i = 0; i < 20; i++) {
+    generateClause();
+}
+
+// görgetés figyelése
+container.addEventListener("scroll", () => {
+    scrollCount++;
+    
+    // ha közel az aljához, új szöveg generálódik
+    if (container.scrollTop + container.clientHeight >= container.scrollHeight - 5) {
+        for (let i = 0; i < 5; i++) {
+            generateClause();
+        }
+    }
+
+    // Elfogadom gomb aktiválása
+    if (container.scrollTop + container.clientHeight >= container.scrollHeight - 5) {
+        acceptBtn.classList.add("active");
+        acceptBtn.disabled = false;
+    } else {
+        acceptBtn.classList.remove("active");
+        acceptBtn.disabled = true;
+    }
+
+    updateOverlay();
+});
+
+// kattintás számláló
+document.addEventListener("click", () => {
+    clickCount++;
+    updateOverlay();
+});
+
+// kurzor követése
+document.addEventListener("mousemove", (e) => {
+    overlay.innerHTML = `
+        Scroll: ${scrollCount}<br>
+        Clicks: ${clickCount}<br>
+        Cursor: ${e.clientX}, ${e.clientY}
+    `;
+});
+
+function updateOverlay() {
+    overlay.innerHTML = `
+        Scroll: ${scrollCount}<br>
+        Clicks: ${clickCount}<br>
+        Cursor: -
+    `;
+}
+
+// Elfogadás paradoxona
+acceptBtn.addEventListener("click", () => {
+    if (acceptBtn.classList.contains("active")) {
+        alert("Köszönjük beleegyezését. A feltételek frissültek.");
+        content.innerHTML = "";
+        for (let i = 0; i < 20; i++) {
+            generateClause();
+        }
+        container.scrollTop = 0;
+        acceptBtn.classList.remove("active");
+        acceptBtn.disabled = true;
+    }
+});
+
+</script>
+
+</body>
+</html>
